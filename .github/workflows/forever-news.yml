@@ -1,0 +1,59 @@
+name: Refresh Forever headlines
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 5,17 * * *'
+permissions:
+  contents: write
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.request import urlopen, Request
+          from urllib.parse import urljoin
+          import json,re,pathlib
+          root='https://worldofwarcraft.blizzard.com/en-gb/news'
+          class Feed(HTMLParser):
+              def handle_starttag(self,tag,attrs):
+                  attrs=dict(attrs)
+                  if tag=='a':
+                      self.link=urljoin(root,attrs.get('href') or '')
+                      self.parts=[attrs.get('aria-label',''),attrs.get('title','')]
+              def handle_data(self,data):
+                  if getattr(self,'link',None): self.parts.append(data)
+              def handle_endtag(self,tag):
+                  if tag!='a' or not getattr(self,'link',None): return
+                  link,self.link=self.link,''
+                  m=re.match(re.escape(root)+r'/(\d+)(?:/|$)',link)
+                  if not m: return
+                  for line in self.parts:
+                      title=' '.join(line.split())
+                      if not (10<len(title)<150 and re.search(r'\bforever\b',title,re.I)): continue
+                      if re.search(r'weekly|roundup',title,re.I): continue
+                      kind='patch' if re.search('hotfix|patch notes|update notes',title,re.I) else 'news'
+                      data.setdefault(kind,dict(id=int(m[1]),title=title))
+                      break
+          out=pathlib.Path('forever.json')
+          saved=json.loads(out.read_text()) if out.exists() else {}
+          data={}
+          for locale in ['en-gb','en-us']:
+              root='https://worldofwarcraft.blizzard.com/'+locale+'/news'
+              with urlopen(Request(root,headers={'User-Agent':'Mozilla/5.0 (compatible; HEXED Guild News)'}),timeout=25) as page:
+                  Feed().feed(page.read().decode())
+              if data: break
+          if not data: raise RuntimeError('No Forever headlines found. Keeping previous links.')
+          for key,item in data.items():
+              if item['id']>=saved.get(key,{}).get('id',dict(news=24319210,patch=24315281)[key]):
+                  saved[key]=item
+          if saved: out.write_text(json.dumps(saved,sort_keys=True,indent=2)+'\n')
+          PY
+          test -f forever.json || exit 0
+          git add forever.json
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh Blizzard Forever headlines'
+          git push
