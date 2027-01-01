@@ -83,7 +83,7 @@ section{padding:46px 0}
 #updates a{padding:22px 24px;border:1px solid #ffffff20;border-radius:8px;background:linear-gradient(115deg,#23162f,#14101c);display:flex;flex-direction:column;gap:8px}
 #updates a:last-child{background:linear-gradient(115deg,#191932,#14101c)}
 #updates a:is(:hover,:focus-visible){border-color:#d699ff}
-#updates h2{font-size:clamp(25px,2.4vw,32px);margin:0;color:#ffedcd}
+#updates h3{font-size:clamp(25px,2.4vw,32px);margin:0;color:#ffedcd}
 #updates span{display:flex;align-items:center;justify-content:space-between;color:#dba9ff;font:bold 12px Body,Arial;letter-spacing:1.6px;text-transform:uppercase}
 #updates a:last-child span{color:#a6c4ff}
 #updates b{font:20px Arial}
@@ -138,16 +138,17 @@ section{padding:46px 0}
 <div><span class="tag">Raid focus</span><strong>Hyjal Summit &amp; Barrow&nbsp;Deeps</strong><small>20- and 10-player progression</small></div>
 <div class="needs"><span class="tag">Recruitment</span><strong>Prot Paladin · Prot Warrior<br>All Shaman specs · All healers</strong><small>Exceptional players of any class, socials and PvPers are welcome too.</small></div>
 </div>
-<section id="updates" aria-label="WoW Forever updates">
+<section id="updates" aria-labelledby="updates-title">
+<div style="grid-column:1/-1"><div class="tag">WoW Forever</div><h2 id="updates-title" style="margin-bottom:0">Latest News &amp; Patch Notes</h2></div>
 <a id="forever-news" href="https://worldofwarcraft.blizzard.com/en-gb/news/24319210" target="_blank" rel="noopener noreferrer">
 <span>WoW Forever news <b aria-hidden="true">↗</b></span>
-<h2>Hardcore launches on 4 February</h2>
+<h3>Hardcore launches on 4 February</h3>
 <p>One life per character. See how death, resurrection and guild leadership work on Hardcore realms.</p>
 <small>Blizzard Entertainment · Read announcement</small>
 </a>
 <a id="forever-patch" href="https://worldofwarcraft.blizzard.com/en-gb/news/24315281" target="_blank" rel="noopener noreferrer">
 <span>Patch notes <b aria-hidden="true">↗</b></span>
-<h2>WoW Forever hotfixes</h2>
+<h3>WoW Forever hotfixes</h3>
 <p>Fury Warrior Enrage fixes, dungeon tuning and changes to raid encounters.</p>
 <small>Blizzard Entertainment · View changelog</small>
 </a>
@@ -184,7 +185,7 @@ section{padding:46px 0}
  const entry=feed[kind],card=document.getElementById("forever-"+kind);
  if(!entry||!Number.isSafeInteger(entry.id)||typeof entry.title!=="string"||!/forever/i.test(entry.title))continue;
  card.href="https://worldofwarcraft.blizzard.com/en-gb/news/"+entry.id;
- card.querySelector("h2").textContent=entry.title;
+ card.querySelector("h3").textContent=entry.title;
  if(kind==="news"&&entry.id!==24319210)card.querySelector("p").hidden=true;
  if(kind==="patch")card.querySelector("p").textContent="Read the full list of gameplay changes and fixes from Blizzard.";
  }
